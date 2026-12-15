@@ -888,8 +888,7 @@ footer{background:var(--dark);color:#c9c9c4;padding:52px 0 calc(52px + max(env(s
   var initial = null;
   try { initial = localStorage.getItem('fbs-lang'); } catch(e){}
   if(!initial || LANGS.indexOf(initial) < 0){
-    var nav = (navigator.language || 'fr').slice(0,2).toLowerCase();
-    initial = LANGS.indexOf(nav) >= 0 ? nav : 'fr';
+    initial = 'fr';
   }
   setLang(initial, false);
 })();
