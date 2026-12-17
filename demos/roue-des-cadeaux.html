@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roue des cadeaux · Concept de démonstration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0b0d;color:#f5f5f2;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
+.badge{background:#1a1a1e;border:1px solid #333;border-left:4px solid #ff4d00;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;align-self:flex-start}
+h1{font-size:clamp(30px,7vw,46px);margin:22px 0 6px;text-align:center;letter-spacing:-.02em}h1 em{color:#ff8a50}
+p.sub{color:#c9c9c4;text-align:center;margin:0 0 24px;max-width:34em}
+.wheel-wrap{position:relative;width:min(88vw,420px);aspect-ratio:1}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:28px solid #ff4d00;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform 4.6s cubic-bezier(.12,.8,.08,1)}
+.hub{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;background:#0b0b0d;border:3px solid #ff4d00;display:grid;place-items:center;font-weight:800;font-size:clamp(13px,3.4vw,18px);text-align:center;z-index:2}
+button{margin-top:28px;background:#ff4d00;color:#180a02;border:0;border-radius:999px;padding:16px 38px;font-size:18px;font-weight:800;cursor:pointer;min-height:56px}
+button:disabled{opacity:.45;cursor:wait}
+.result{min-height:76px;text-align:center;margin-top:20px;max-width:36em}
+.result strong{display:block;font-size:26px;color:#ff8a50}
+.result span{color:#c9c9c4;font-size:14.5px}
+footer{margin-top:auto;padding-top:28px;color:#9a9a94;font-size:13px;text-align:center;max-width:40em}
+</style>
+</head>
+<body>
+<div class="badge">Concept de démonstration</div>
+<h1>Roue des <em>cadeaux</em></h1>
+<p class="sub">Tournez la roue et découvrez votre lot. Exemple fictif pour un commerce local : les lots sont des exemples, aucun gain réel.</p>
+<div class="wheel-wrap">
+  <div class="pointer" aria-hidden="true"></div>
+  <canvas id="wheel" width="840" height="840" aria-label="Roue des cadeaux"></canvas>
+  <div class="hub">À vous<br>de jouer</div>
+</div>
+<button id="spin" type="button">Tourner la roue</button>
+<div class="result" id="result" aria-live="polite"></div>
+<footer>Concept de démonstration · Commerce fictif. Lots présentés à titre d’exemple, sans valeur réelle et non retirables en magasin. Chez un vrai client, les lots, les couleurs et le logo sont ceux de l’entreprise.</footer>
+<script>
+(function(){
+"use strict";
+var prizes=[
+ {label:"-10 %",detail:"Exemple : 10 % sur votre prochain achat"},
+ {label:"Café offert",detail:"Exemple : un café offert"},
+ {label:"Essayez encore",detail:"Pas de lot cette fois — réessayez !"},
+ {label:"-20 %",detail:"Exemple : 20 % sur un article"},
+ {label:"Dessert offert",detail:"Exemple : un dessert offert"},
+ {label:"Surprise",detail:"Exemple : lot surprise du commerce"},
+ {label:"-5 CHF",detail:"Exemple : 5 CHF de remise"},
+ {label:"Essayez encore",detail:"Pas de lot cette fois — réessayez !"}
+];
+var colors=["#ff4d00","#f5f5f2","#26262b","#ffb37e","#f5f5f2","#ff4d00","#26262b","#ffb37e"];
+var canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+var btn=document.getElementById("spin"),result=document.getElementById("result");
+var rotation=0,spinning=false;
+function draw(){
+ var c=420,r=410,step=Math.PI*2/prizes.length;
+ ctx.clearRect(0,0,840,840);
+ prizes.forEach(function(p,i){
+  var a=-Math.PI/2+i*step;
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,a,a+step);ctx.closePath();
+  ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#0b0b0d";ctx.lineWidth=5;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(a+step/2);
+  ctx.textAlign="right";ctx.fillStyle=(colors[i]==="#26262b")?"#f5f5f2":"#180a02";
+  ctx.font="800 40px system-ui,sans-serif";
+  ctx.fillText(p.label,r-28,14);ctx.restore();
+ });
+}
+draw();
+btn.addEventListener("click",function(){
+ if(spinning)return;spinning=true;btn.disabled=true;result.innerHTML="";
+ var idx=Math.floor(Math.random()*prizes.length);
+ var step=360/prizes.length;
+ var target=360-(idx*step+step/2);
+ var current=((rotation%360)+360)%360;
+ var delta=((target-current)+360)%360;
+ rotation+=360*6+delta;
+ canvas.style.transform="rotate("+rotation+"deg)";
+ setTimeout(function(){
+  var p=prizes[idx];
+  result.innerHTML="<strong>"+p.label+"</strong><span>"+p.detail+". Lot fictif de démonstration, aucun gain réel.</span>";
+  btn.textContent="Retourner la roue";btn.disabled=false;spinning=false;
+ },4750);
+});
+})();
+</script>
+</body>
+</html>
